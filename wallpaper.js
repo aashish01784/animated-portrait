@@ -45,14 +45,16 @@
   const glowCanvas = document.createElement('canvas');
   const glowCtx = glowCanvas.getContext('2d', { alpha: true });
 
-  // Purple palette buckets (16 levels, pure black background)
+  // Monochrome / cool-silver palette buckets (16 levels, pure black background)
   const BUCKETS = 16;
   const PALETTE = new Array(BUCKETS);
   for (let i = 0; i < BUCKETS; i++) {
     const t = i / (BUCKETS - 1);
-    const r = Math.round(45 + t * 195);
-    const g = Math.round(20 + t * 175);
-    const b = Math.round(75 + t * 180);
+    const v = Math.round(32 + t * 223);
+    // Very subtle cool-silver sheen on brightest highlights while remaining crisp monochrome
+    const r = Math.min(255, Math.round(v * (0.97 + 0.03 * t)));
+    const g = Math.min(255, Math.round(v * (0.985 + 0.015 * t)));
+    const b = Math.min(255, Math.round(v + (t > 0.65 ? (t - 0.65) * 10 : 0)));
     PALETTE[i] = `rgb(${r},${g},${b})`;
   }
 
@@ -1051,7 +1053,7 @@
       glowCtx.font = `600 ${gFontSize.toFixed(2)}px "SF Mono", "Menlo", "Consolas", monospace`;
       glowCtx.textAlign = 'center';
       glowCtx.textBaseline = 'middle';
-      glowCtx.fillStyle = 'rgba(210, 160, 255, 0.85)';
+      glowCtx.fillStyle = 'rgba(236, 244, 255, 0.85)';
 
       for (let j = 0; j < glowCnt; j++) {
         if (glowAlpha[j] > 0.22) {
@@ -1106,29 +1108,5 @@
   }
 
   requestAnimationFrame(renderFrame);
-      // HAPPY BIRTHDAY TEXT — appears after the portrait animation
-    const birthdayOpacity = smoothstep(ZOOM_END, ZOOM_END + 2.0, elapsed);
-
-    if (birthdayOpacity > 0) {
-      ctx.save();
-
-      const fontSize = Math.max(18, Math.min(32, vw * 0.045));
-
-      ctx.globalAlpha = birthdayOpacity;
-      ctx.fillStyle = '#d8b4fe';
-      ctx.font = `500 ${fontSize}px Georgia, serif`;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'bottom';
-
-      ctx.shadowColor = 'rgba(168,85,247,0.6)';
-      ctx.shadowBlur = 12;
-
-      ctx.fillText(
-        'Happy Birthday Lilly',
-        24,
-        vh - 30
-      );
-
-      ctx.restore();
-    }
+  
 })();
